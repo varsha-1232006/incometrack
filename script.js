@@ -1,25 +1,18 @@
 const $ = (id) => document.getElementById(id);
 const fields = ['description', 'amount', 'type', 'category', 'date'];
-
-// Read saved data; fall back to an empty list if storage is blocked or damaged
 const load = () => {
   try { return JSON.parse(localStorage.getItem('transactions')) ?? []; }
   catch { return []; }
 };
-
 let transactions = load();
 let editingId = null;
-
 const money = (n) => n.toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
 const save = () => localStorage.setItem('transactions', JSON.stringify(transactions));
 const total = (type) => transactions
   .filter((t) => t.type === type)
-  .reduce((sum, t) => sum + Math.round(t.amount * 100), 0) / 100; // add in paise to avoid decimal errors
-
-// Create an element with text (textContent keeps user input from running as HTML)
+  .reduce((sum, t) => sum + Math.round(t.amount * 100), 0) / 100; 
 const make = (tag, text = '', className = '') =>
   Object.assign(document.createElement(tag), { textContent: text, className });
-
 const createRow = ({ id, description, amount, type, category, date }) => {
   const li = make('li', '', type);
   const info = make('div');
@@ -32,7 +25,6 @@ const createRow = ({ id, description, amount, type, category, date }) => {
   li.append(info, make('span', `${sign}${money(amount)}`, type), edit, del);
   return li;
 };
-
 const renderChart = () => {
   const totals = transactions
     .filter((t) => t.type === 'expense')
@@ -45,21 +37,18 @@ const renderChart = () => {
   }));
   if (!spent) $('chart').textContent = 'No expenses yet.';
 };
-
 const render = () => {
   const income = total('income');
   const expense = total('expense');
   $('income').textContent = money(income);
   $('expense').textContent = money(expense);
   $('balance').textContent = money(income - expense);
-
   const filter = $('filter').value;
   const visible = transactions.filter((t) => filter === 'all' || t.type === filter);
   $('list').replaceChildren(...visible.map(createRow));
   $('empty').textContent = visible.length ? '' : 'Nothing here yet. Add a transaction to get started.';
   renderChart();
 };
-
 const resetForm = () => {
   editingId = null;
   $('form').reset();
@@ -67,7 +56,6 @@ const resetForm = () => {
   $('formTitle').textContent = $('submitBtn').textContent = 'Add transaction';
   $('cancelBtn').hidden = true;
 };
-
 const validate = ({ description, amount, category, date }) => {
   if (!description) return 'Enter a description.';
   if (!(Number(amount) >= 0.01)) return 'Enter an amount of at least 0.01.';
@@ -75,7 +63,6 @@ const validate = ({ description, amount, category, date }) => {
   if (!date) return 'Pick a date.';
   return '';
 };
-
 const startEdit = (id) => {
   const item = transactions.find((t) => t.id === id);
   fields.forEach((f) => { $(f).value = item[f]; });
@@ -91,7 +78,7 @@ const removeTransaction = (id) => {
   render();
 };
 $('form').addEventListener('submit', (event) => {
-  event.preventDefault(); // stop the page from reloading
+  event.preventDefault(); 
   const data = Object.fromEntries(fields.map((f) => [f, $(f).value.trim()]));
   const message = validate(data);
   if (message) { $('error').textContent = message; return; }
